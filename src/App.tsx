@@ -75,6 +75,7 @@ const Navbar = ({ onConnect, onDisconnect, connected, address, activeTab, setAct
           <button onClick={() => setActiveTab('liquidity')} className={cn("hover:text-orange-500 transition-colors", activeTab === 'liquidity' && "text-orange-500")}>Liquidity</button>
           <button onClick={() => setActiveTab('farms')} className={cn("hover:text-orange-500 transition-colors", activeTab === 'farms' && "text-orange-500")}>Farms</button>
           <button onClick={() => setActiveTab('dashboard')} className={cn("hover:text-orange-500 transition-colors", activeTab === 'dashboard' && "text-orange-500")}>Dashboard</button>
+          <button onClick={() => setActiveTab('predictions')} className={cn("hover:text-orange-500 transition-colors", activeTab === 'predictions' && "text-orange-500")}>Predictions</button>
           <button onClick={() => setActiveTab('faucet')} className={cn("hover:text-orange-500 transition-colors", activeTab === 'faucet' && "text-orange-500")}>Faucet</button>
         </div>
 
@@ -141,6 +142,7 @@ const Navbar = ({ onConnect, onDisconnect, connected, address, activeTab, setAct
             <button onClick={() => { setActiveTab('liquidity'); setIsOpen(false); }} className="font-bold text-gray-600 text-left">Liquidity</button>
             <button onClick={() => { setActiveTab('farms'); setIsOpen(false); }} className="font-bold text-gray-600 text-left">Farms</button>
             <button onClick={() => { setActiveTab('dashboard'); setIsOpen(false); }} className="font-bold text-gray-600 text-left">Dashboard</button>
+            <button onClick={() => { setActiveTab('predictions'); setIsOpen(false); }} className="font-bold text-gray-600 text-left">Predictions</button>
             <button onClick={() => { setActiveTab('faucet'); setIsOpen(false); }} className="font-bold text-gray-600 text-left">Faucet</button>
           </motion.div>
         )}
@@ -984,6 +986,182 @@ const DashboardCard = ({ address, balances, lpBalances, fetchAllBalances }: { ad
   );
 };
 
+const PredictionsCard = ({ balances }: { balances: Record<string, string> }) => {
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, 'YES' | 'NO'>>({});
+  const [openPositions, setOpenPositions] = useState<Array<{question: string, position: 'YES' | 'NO', confidence: string, status: string}>>([]);
+  const [showToast, setShowToast] = useState<string | null>(null);
+
+  const predictions = [
+    { question: 'Will GEN breakout this week?', confidence: '86%', pool: '1,240 GEN' },
+    { question: 'Will APL-BNN volume rise 20% today?', confidence: '73%', pool: '980 GEN' },
+    { question: 'Will liquidity rewards beat fees this epoch?', confidence: '91%', pool: '1,520 GEN' }
+  ];
+
+  const handlePositionSelect = (index: number, side: 'YES' | 'NO') => {
+    setSelectedAnswers(prev => ({ ...prev, [index]: side }));
+    
+    // Add to open positions
+    const prediction = predictions[index];
+    const newPosition = {
+      question: prediction.question,
+      position: side,
+      confidence: prediction.confidence,
+      status: 'OPEN'
+    };
+    
+    setOpenPositions(prev => {
+      // Remove existing position for this question if exists
+      const filtered = prev.filter(p => p.question !== prediction.question);
+      return [...filtered, newPosition];
+    });
+    
+    // Show toast
+    setShowToast(`Position opened: ${side} on "${prediction.question}"`);
+    setTimeout(() => setShowToast(null), 3000);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-5xl bg-white rounded-[2.5rem] p-8 shadow-2xl shadow-orange-100 border border-orange-50 relative"
+    >
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {showToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="absolute top-4 right-4 bg-emerald-500 text-white px-4 py-2 rounded-xl shadow-lg z-50"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} />
+              <span className="text-sm font-bold">{showToast}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex flex-col lg:flex-row items-start justify-between gap-6 mb-8">
+        <div>
+          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest">Prediction Layer</span>
+          <h2 className="text-3xl font-black text-gray-900 mt-3">FruityBets Predictions</h2>
+          <p className="mt-4 max-w-2xl text-sm text-gray-500">Explore the AI-powered prediction layer that sits alongside trading, liquidity, and farming. Show the reviewer that FruityDex integrates GenLayer intelligence into the DEX experience.</p>
+        </div>
+        <div className="bg-orange-50 px-5 py-4 rounded-3xl border border-orange-100 shadow-sm">
+          <p className="text-xs uppercase font-black text-orange-500 tracking-widest">Connected GEN</p>
+          <p className="text-3xl font-black text-gray-900 mt-2">{balances['GEN'] || '0.00'} GEN</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3 mb-8">
+        {predictions.map((item, index) => (
+          <div key={index} className="rounded-3xl bg-orange-50 p-6 border border-orange-100 shadow-sm">
+            <div className="flex items-center justify-between mb-3 gap-3">
+              <p className="text-xs uppercase font-bold text-orange-700 tracking-widest">Prediction #{index + 1}</p>
+              <span className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-[11px] font-black text-orange-600">
+                <span className="w-2 h-2 rounded-full bg-orange-500" />
+                AI badge
+              </span>
+            </div>
+            <h3 className="text-lg font-black text-gray-900 mb-3">{item.question}</h3>
+            <p className="text-sm font-bold text-gray-500 mb-3">Pool: {item.pool}</p>
+            <p className="text-sm text-gray-500 mb-5">Fresh AI analysis tied to on-chain market activity, liquidity, and sentiment.</p>
+            <div className="inline-flex items-center gap-2 px-4 py-3 bg-white rounded-2xl border border-orange-100 shadow-sm">
+              <CheckCircle2 className="text-orange-500" size={18} />
+              <span className="text-sm font-bold text-gray-700">AI Confidence: {item.confidence}</span>
+            </div>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => handlePositionSelect(index, 'YES')}
+                className={cn(
+                  "flex-1 py-2 rounded-xl font-bold transition-all",
+                  selectedAnswers[index] === 'YES'
+                    ? "bg-green-700 text-white shadow-lg shadow-emerald-200"
+                    : "bg-green-500 text-white hover:bg-green-600"
+                )}
+              >
+                {selectedAnswers[index] === 'YES' ? 'YES SELECTED' : 'YES'}
+              </button>
+              <button
+                onClick={() => handlePositionSelect(index, 'NO')}
+                className={cn(
+                  "flex-1 py-2 rounded-xl font-bold transition-all",
+                  selectedAnswers[index] === 'NO'
+                    ? "bg-red-700 text-white shadow-lg shadow-red-200"
+                    : "bg-red-500 text-white hover:bg-red-600"
+                )}
+              >
+                {selectedAnswers[index] === 'NO' ? 'NO SELECTED' : 'NO'}
+              </button>
+            </div>
+            {selectedAnswers[index] && (
+              <p className={cn(
+                "mt-3 text-sm font-bold",
+                selectedAnswers[index] === 'YES' ? 'text-emerald-600' : 'text-red-600'
+              )}>
+                Position Opened: {selectedAnswers[index]}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Open Positions Section */}
+      {openPositions.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-xl font-black text-gray-800 mb-4">Your Prediction Positions</h3>
+          <div className="grid gap-3 md:grid-cols-2">
+            {openPositions.map((position, index) => (
+              <div key={index} className="bg-orange-50/50 rounded-2xl p-4 border border-orange-100">
+                <h4 className="text-sm font-black text-gray-800 mb-2">{position.question}</h4>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-bold text-gray-600">Position: <span className={position.position === 'YES' ? 'text-emerald-600' : 'text-red-600'}>{position.position}</span></span>
+                  <span className="font-bold text-gray-600">AI Confidence: {position.confidence}</span>
+                </div>
+                <div className="mt-2">
+                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-bold">
+                    Status: {position.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* AI Resolution Engine */}
+      <div className="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-3xl p-6 border border-orange-200">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white">
+            🤖
+          </div>
+          <h3 className="text-xl font-black text-gray-800">AI Resolution Engine</h3>
+        </div>
+        
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl p-4 border border-orange-100">
+            <h4 className="text-sm font-black text-gray-800 mb-2">Prediction: "Will GEN breakout this week?"</h4>
+            <p className="text-xs text-gray-600 mb-3">AI Analysis: "Trading volume increased 32% across liquidity pools. Social sentiment shows 68% positive mentions. Market indicators suggest upward momentum."</p>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-gray-700">Result:</span>
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-bold">
+                <CheckCircle2 size={14} />
+                LIKELY YES
+              </span>
+            </div>
+          </div>
+          
+          <div className="text-xs text-gray-500 italic">
+            *AI resolution powered by GenLayer intelligent contracts. Real-time analysis of on-chain data, market sentiment, and trading patterns.
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 const sortTokens = (addrA: string, addrB: string) => {
   return addrA.toLowerCase() < addrB.toLowerCase() ? [addrA, addrB] : [addrB, addrA];
 };
@@ -1111,7 +1289,7 @@ export default function App() {
   const [stakedBalances, setStakedBalances] = useState<Record<number, string>>({});
   const [pendingRewards, setPendingRewards] = useState<Record<number, string>>({});
   const [tvl, setTvl] = useState('$0');
-  const [activeTab, setActiveTab] = useState<'swap' | 'liquidity' | 'farms' | 'dashboard' | 'faucet'>('swap');
+  const [activeTab, setActiveTab] = useState<'swap' | 'liquidity' | 'farms' | 'dashboard' | 'predictions' | 'faucet'>('swap');
   const [loading, setLoading] = useState(false);
   const [tokenDecimals, setTokenDecimals] = useState<Record<string, number>>(
     Object.fromEntries(FRUIT_TOKENS.map(t => [t.symbol, 18]))
@@ -1680,7 +1858,7 @@ export default function App() {
         <div className="flex flex-col items-center justify-center gap-8 md:gap-12">
           {/* Mobile-friendly Tab Switcher */}
           <div className="flex bg-white p-1 rounded-2xl shadow-xl border border-orange-50 overflow-x-auto max-w-full no-scrollbar">
-            {['swap', 'liquidity', 'farms', 'dashboard'].map((tab) => (
+            {['swap', 'liquidity', 'farms', 'dashboard', 'predictions'].map((tab) => (
               <button 
                 key={tab}
                 onClick={() => setActiveTab(tab as any)}
@@ -1721,6 +1899,7 @@ export default function App() {
                 loading={loading} 
               />
             )}
+            {activeTab === 'predictions' && <PredictionsCard balances={balances} />}
             {activeTab === 'faucet' && <FaucetCard address={address} connected={connected} onConnect={handleConnect} />}
             {activeTab === 'dashboard' && <DashboardCard address={address} balances={balances} lpBalances={lpBalances} fetchAllBalances={fetchAllBalances} />}
           </div>

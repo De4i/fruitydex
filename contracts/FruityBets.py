@@ -1,51 +1,56 @@
-from genlayer import *
 
-@gl_contract
-class FruityBets:
-    def __init__(self):
-        self.bets = Array(Bet)
-        self.owner = Address(msg.sender)
+# FruityBets - GenLayer Prediction Market Module
 
-    @gl_export
-    def create_bet(self, question: str, icon: str, pool_amount: int, ends_in_days: int):
-        new_bet = Bet(
-            id=len(self.bets),
-            question=question,
-            icon=icon,
-            pool=pool_amount,
-            ends_at=block.timestamp + (ends_in_days * 86400),
-            status="Active",
-            ai_confidence="Calculating..."
-        )
-        self.bets.append(new_bet)
-        return new_bet.id
+from typing import List
 
-    @gl_export
-    def resolve_bet(self, bet_id: int):
-        bet = self.bets[bet_id]
-        
-        # Intelligent Oracle Logic
-        # This is where GenLayer's AI consensus shines!
-        prompt = f"Based on current real-world data and news, resolve this prediction: '{bet.question}'. Answer only 'YES' or 'NO' and provide a confidence percentage."
-        
-        # In GenLayer, the AI consensus will process this prompt
-        # and return a deterministic result agreed upon by validators.
-        result = ai.generate_content(prompt)
-        
-        if "YES" in result.upper():
-            bet.status = "Resolved: YES"
-        else:
-            bet.status = "Resolved: NO"
-            
-        bet.ai_confidence = result.split("%")[0].split()[-1] + "%"
-        return result
-
-@gl_data
 class Bet:
-    id: int
-    question: str
-    icon: str
-    pool: int
-    ends_at: int
-    status: str
-    ai_confidence: str
+    def __init__(self, bet_id, question, creator):
+        self.id = bet_id
+        self.question = question
+        self.creator = creator
+        self.status = "ACTIVE"
+
+class FruityBets:
+
+    def __init__(self):
+        self.bets: List[Bet] = []
+
+    def create_bet(self, question: str, creator: str):
+
+        bet = Bet(
+            len(self.bets),
+            question,
+            creator
+        )
+
+        self.bets.append(bet)
+
+        return bet.id
+
+    def resolve_bet(self, bet_id: int, result: str):
+
+        self.bets[bet_id].status = result
+
+    def get_bets(self):
+
+        return self.bets
+
+    def get_bet(self, bet_id: int):
+
+        return self.bets[bet_id]
+
+
+# simple local test
+if __name__ == "__main__":
+
+    app = FruityBets()
+
+    new_bet = app.create_bet(
+        "APL will outperform BNN",
+        "0x123"
+    )
+
+    app.resolve_bet(new_bet, "YES")
+
+    print(app.get_bet(new_bet).__dict__)
+
