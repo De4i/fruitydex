@@ -1936,10 +1936,9 @@ export default function App() {
           </div>
           
           <div className="flex gap-8 text-sm font-bold text-gray-400">
-            <a href="#" className="hover:text-orange-500">Docs</a>
-            <a href="#" className="hover:text-orange-500">Twitter</a>
-            <a href="#" className="hover:text-orange-500">Telegram</a>
-            <a href="#" className="hover:text-orange-500">Github</a>
+            <a href="https://docs.genlayer.com" target="_blank" className="hover:text-orange-500">Docs</a>
+            <a href="https://x.com/de_rianar" target="_blank" className="hover:text-orange-500">Builder</a>
+            <a href="https://github.com/De4i/fruitydex" target="_blank" className="hover:text-orange-500">Github</a>
           </div>
 
           <div className="flex items-center gap-4 text-xs font-bold text-gray-400">
