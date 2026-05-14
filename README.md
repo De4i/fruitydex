@@ -1,113 +1,82 @@
-# FruityDEX
+# FruityDex 🍓
 
-FruityDEX is a Decentralized Exchange (DEX) running on the GenLayer testnet. This DEX allows users to swap fruit tokens (such as Apple, Banana, Cherry, Grape, Orange) and the stablecoin gUSDC in a peer-to-peer manner, without centralized intermediaries.
+FruityDex is an AI-powered decentralized exchange and prediction market built with GenLayer intelligence.
 
-## Key Features
+The platform combines:
+- Token swapping
+- Liquidity pools
+- Yield farming
+- AI-assisted prediction markets
 
-### Swap Tokens
-- Swap fruit tokens with gUSDC or between fruit tokens.
-- Simple interface for exchanging assets with prices determined by Automated Market Maker (AMM).
+Users can trade ecosystem tokens while participating in onchain predictions powered by FruityBets.
 
-### Liquidity Pools
-- Provide liquidity to pools to earn trading fees.
-- Pools available for token pairs like APL-BNN, APL-gUSDC, etc.
+---
 
-### Farming (Yield Farming)
-- Stake LP tokens in MasterChef to earn FruityToken rewards.
-- High APR to encourage community participation.
+# FruityBets Prediction Layer
 
-### Faucet
-- Claim free tokens for testing on the testnet.
+FruityBets is the GenLayer-powered intelligent contract module integrated into FruityDex.
 
-## Technology
+It allows users to:
+- Create predictions around ecosystem tokens
+- Take YES / NO positions
+- View AI confidence scores
+- Participate in market-driven forecasting
 
-- **Blockchain**: GenLayer Testnet (Chain ID: 4221)
-- **Smart Contracts**: Solidity, using OpenZeppelin for ERC20 and Ownable.
-- **Frontend**: React + TypeScript, built with Vite.
-- **Library**: Ethers.js for blockchain interactions.
-- **Deployment**: Hardhat for compiling and deploying contracts.
+Example predictions:
+- Will GEN breakout this week?
+- Will APL-BNN volume rise 20% today?
+- Will liquidity rewards beat fees this epoch?
 
-## Project Structure
+---
 
-- `contracts/`: Solidity smart contracts (FruityToken, FruitToken, FruityFactory, FruityPair, FruityMasterChef, Faucet).
-- `scripts/`: Deployment and setup scripts (TypeScript).
-- `src/`: React frontend (App.tsx, constants.ts, abi.ts).
-- `artifacts/`: Build artifacts from Hardhat.
-- `hardhat.config.cjs`: Hardhat configuration for GenLayer testnet.
+# Why GenLayer?
 
-## Installation and Setup
+Traditional DEXs only support trading.
 
-### Prerequisites
-- Node.js (version 18+)
-- npm or yarn
-- Wallet with private key for deployment (use environment variables)
+FruityDex introduces an AI-native prediction layer where intelligent contracts can power market forecasting and sentiment-driven participation.
 
-### Installation Steps
+GenLayer enables:
+- Intelligent contract logic
+- AI-assisted prediction workflows
+- Future autonomous market resolution
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd fruitydex
-   ```
+---
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+# Tech Stack
 
-3. Setup environment:
-   - Copy `.env.example` to `.env`
-   - Fill in `PRIVATE_KEY` with your wallet's private key (for deployment).
-   - Fill in `GEMINI_API_KEY` if needed for AI features (optional).
+Frontend:
+- React
+- TypeScript
+- Vite
+- TailwindCSS
+- ethers.js
 
-4. Compile smart contracts:
-   ```bash
-   npx hardhat compile
-   ```
+Blockchain:
+- Solidity smart contracts
+- FruityFactory
+- FruityPair
+- FruityMasterChef
+- FruityBets prediction module
 
-5. Deploy contracts (ensure wallet has GEN for gas):
-   ```bash
-   npx hardhat run scripts/deploy.ts --network genlayer
-   ```
+---
 
-6. Run frontend locally:
-   ```bash
-   npm run dev
-   ```
+# Features
 
-## Usage
+✅ Token Swaps  
+✅ Liquidity Pools  
+✅ Yield Farming  
+✅ Faucet System  
+✅ Prediction Market UI  
+✅ AI Confidence Layer  
+✅ GenLayer Intelligent Contract Architecture
 
-### Frontend
-- Access the app in the browser (default: http://localhost:5173)
-- Connect wallet (MetaMask or wallets supporting GenLayer).
-- Swap tokens, add liquidity, or farm rewards.
+---
 
-### Smart Contracts
-- Factory: Create new token pairs.
-- Pair: Manage liquidity and swaps.
-- MasterChef: Farming rewards.
-- Faucet: Test token distribution.
+# Future Improvements
 
-## Security
-- Do not commit private keys to the repository.
-- Use environment variables for sensitive data.
-- Test contracts on testnet before mainnet.
+- Full GenLayer contract deployment
+- AI-based prediction resolution
+- Real-time onchain analytics
+- Autonomous market settlement
+- Social prediction feeds
 
-## Contributing
-- Fork the repository.
-- Create a branch for new features.
-- Submit a pull request.
-
-## License
-MIT License.
-
-## Links
-- Explorer: https://explorer-asimov.genlayer.com
-- RPC: https://zksync-os-testnet-genlayer.zksync.dev
-
-## Lisensi
-MIT License.
-
-## Link
-- Explorer: https://explorer-asimov.genlayer.com
-- RPC: https://zksync-os-testnet-genlayer.zksync.dev
